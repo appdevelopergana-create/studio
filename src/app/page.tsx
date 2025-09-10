@@ -25,6 +25,16 @@ export default function Home() {
       ? "An accident may have been detected. This is an automated alert."
       : "I'm in danger, please help me.";
 
+    if (contacts.length === 0) {
+      toast({
+        variant: "destructive",
+        title: "No Emergency Contacts",
+        description: "Please add at least one emergency contact before activating SOS.",
+      });
+      setIsSosLoading(false);
+      return;
+    }
+
     if (!navigator.geolocation) {
       toast({
         variant: "destructive",
@@ -41,12 +51,14 @@ export default function Home() {
         const locationUrl = `https://www.google.com/maps?q=${latitude},${longitude}`;
         const message = `${messagePrefix} This is my current location: ${locationUrl}`;
 
-        const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
-        window.open(whatsappUrl, '_blank');
+        contacts.forEach((contact) => {
+          const whatsappUrl = `https://wa.me/${contact.phone}?text=${encodeURIComponent(message)}`;
+          window.open(whatsappUrl, '_blank');
+        });
         
         toast({
           title: title,
-          description: "Opening WhatsApp. Please select your emergency contacts to send the alert.",
+          description: "Sending SOS alerts to your emergency contacts via WhatsApp.",
         });
 
         setIsSosLoading(false);
@@ -61,7 +73,7 @@ export default function Home() {
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     );
-  }, [toast]);
+  }, [contacts, toast]);
 
   return (
     <div className="flex flex-col min-h-screen bg-background text-foreground">
