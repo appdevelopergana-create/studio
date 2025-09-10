@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import useLocalStorage from "@/hooks/use-local-storage";
 import { useToast } from "@/hooks/use-toast";
 import type { Contact } from "@/lib/types";
@@ -16,6 +16,27 @@ export default function Home() {
   const [threshold, setThreshold] = useState(0.85);
   const [isSosLoading, setIsSosLoading] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Request location permission on app load
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        () => {
+          // Permission granted, do nothing
+        },
+        (error) => {
+          if (error.code === error.PERMISSION_DENIED) {
+            toast({
+              variant: "destructive",
+              title: "Location Permission Denied",
+              description: "Please enable location services for emergency alerts.",
+              duration: 5000,
+            });
+          }
+        }
+      );
+    }
+  }, [toast]);
 
   const handleSos = useCallback((isAutomated: boolean = false) => {
     setIsSosLoading(true);
