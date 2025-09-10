@@ -17,7 +17,7 @@ interface AccidentDetectorProps {
 type DetectionStatus = "idle" | "detecting" | "success" | "error" | "no_permission" | "triggered";
 
 export default function AccidentDetector({ threshold, onAutomatedSos }: AccidentDetectorProps) {
-  const [isDetecting, setIsDetecting] = useState(false);
+  const [isDetecting, setIsDetecting] = useState(true);
   const [status, setStatus] = useState<DetectionStatus>("idle");
   const [lastConfidence, setLastConfidence] = useState(0);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -36,7 +36,7 @@ export default function AccidentDetector({ threshold, onAutomatedSos }: Accident
     }
   }, [status]);
 
-  const startDetection = async () => {
+  const startDetection = useCallback(async () => {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       toast({
         variant: 'destructive',
@@ -66,7 +66,7 @@ export default function AccidentDetector({ threshold, onAutomatedSos }: Accident
       setStatus("no_permission");
       setIsDetecting(false);
     }
-  };
+  },[toast]);
 
   const handleToggle = (checked: boolean) => {
     if (checked) {
@@ -75,6 +75,12 @@ export default function AccidentDetector({ threshold, onAutomatedSos }: Accident
       stopDetection();
     }
   };
+  
+  // Start detection on mount
+  useEffect(() => {
+    startDetection();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   
   // Cleanup on unmount
   useEffect(() => {
